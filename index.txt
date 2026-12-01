@@ -12,7 +12,10 @@
     < ~brand fs-20 fw-700
       しろか.
     >
-    <button ~menu icon m:invisible popovertarget="menu" "<" >
+    <nav ~menu row gap-1
+      <a button href="#" "ホーム" >
+      <a button href="#dev" "つくったもの" >
+    >
   >
 
   <main container-s stack gap-4
@@ -25,10 +28,5 @@
     < ~small fs-14
       しろか. / 浮遊する一般人
     >
-  >
-
-  <nav id="menu" popover="auto" drawer right m:dock stack p-2
-    <a block href="#" "ホーム" >
-    <a block href="#dev" "つくったもの" >
   >
 >
