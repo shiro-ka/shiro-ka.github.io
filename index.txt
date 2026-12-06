@@ -12,8 +12,8 @@
   <header (auto fr auto) layout:center p-3
     ~ (brand . menu)
 
-    < ~brand fs-20 fw-700
-      しろか.
+    <a ~brand href="#"
+      ![しろか.](/img/shilo-go-nav.svg) style="height: 2rem"
     >
     <nav ~menu row gap-1
       <a button href="#" "ホーム" >
