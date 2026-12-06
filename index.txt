@@ -1,6 +1,8 @@
 @lang    ja
 @site    しろか. (shiro-ka.)
 @favicon /img/Kaomoji_Obake_icon.jpg
+@url     https://shiro-ka.github.io
+@ogp     /img/shilo-go-og.png
 @palette shoal × seal
 @css     https://suisou.pages.dev/v3/suisou.css
 @css     https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap
