@@ -25,7 +25,7 @@ TEXT_TAGS = {"p", "small", "li", "a", "span", "strong", "em", "code",
              "button", "label", "td", "th", "figcaption", "title", "summary",
              "h1", "h2", "h3", "h4", "h5", "h6"}
 
-DIRECTIVES = {"lang", "site", "title", "favicon", "css", "content", "palette"}
+DIRECTIVES = {"lang", "site", "title", "favicon", "css", "content", "palette", "url", "ogp"}
 SEPARATOR = "×"
 
 
@@ -573,6 +573,17 @@ def document(shell_dir: dict, shell: Node, page_dir: dict, page: Node, vocab: Vo
         head.append(f'<link rel="icon" href="{icon}">')
     for css in shell_dir.get("css", []):
         head.append(f'<link rel="stylesheet" href="{css}">')
+    if image := one(shell_dir, "ogp"):
+        base = one(shell_dir, "url").rstrip("/")
+        if not base:
+            raise BuildError("@ogp を書くなら @url も要る。og:image と og:url は https から始まる URL でないと読まれない")
+        for prop, value in (("og:type", "website"),
+                            ("og:site_name", site),
+                            ("og:title", full),
+                            ("og:url", base + page_url(current)),
+                            ("og:image", base + "/" + image.lstrip("/"))):
+            head.append(f'<meta property="{prop}" content="{html.escape(value)}">')
+        head.append('<meta name="twitter:card" content="summary_large_image">')
 
     if any(isinstance(c, Node) and c.tag == "body" for c in page.children):
         raise BuildError("`body` は骨格（index.txt）にだけ書ける")
@@ -617,6 +628,8 @@ def main() -> None:
     if not shell_path.exists():
         sys.exit(f"骨格が無い: {shell_path}")
     shell_dir, shell = Parser(vocab, shell_path).parse(shell_path.read_text(encoding="utf-8"))
+    if (image := one(shell_dir, "ogp")) and not (args.src / image.lstrip("/")).is_file():
+        sys.exit(f"@ogp の画像が無い: {image}")
 
     pages = sorted((args.src / "contents").glob("*.txt"))
     if not pages:
