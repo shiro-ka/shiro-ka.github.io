@@ -1,6 +1,6 @@
 @lang    ja
 @site    しろか. (shiro-ka.)
-@favicon /img/Kaomoji_Obake_icon.jpg
+@favicon /img/shilo-go-fav.svg
 @url     https://shiro-ka.github.io
 @ogp     /img/shilo-go-og.png
 @desc    しろか.(shiro-ka.)のプロフィールページ。リンクとかポートフォリオとか。
