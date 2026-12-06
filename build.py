@@ -25,7 +25,7 @@ TEXT_TAGS = {"p", "small", "li", "a", "span", "strong", "em", "code",
              "button", "label", "td", "th", "figcaption", "title", "summary",
              "h1", "h2", "h3", "h4", "h5", "h6"}
 
-DIRECTIVES = {"lang", "site", "title", "favicon", "css", "content", "palette", "url", "ogp"}
+DIRECTIVES = {"lang", "site", "title", "favicon", "css", "content", "palette", "url", "ogp", "desc"}
 SEPARATOR = "×"
 
 
@@ -573,6 +573,11 @@ def document(shell_dir: dict, shell: Node, page_dir: dict, page: Node, vocab: Vo
         head.append(f'<link rel="icon" href="{icon}">')
     for css in shell_dir.get("css", []):
         head.append(f'<link rel="stylesheet" href="{css}">')
+    for key in ("desc", "url", "ogp"):
+        if key in page_dir:
+            raise BuildError(f"@{key} は骨格（index.txt）にだけ書ける")
+    if desc := one(shell_dir, "desc"):
+        head.append(f'<meta name="description" content="{html.escape(desc)}">')
     if image := one(shell_dir, "ogp"):
         base = one(shell_dir, "url").rstrip("/")
         if not base:
@@ -580,6 +585,7 @@ def document(shell_dir: dict, shell: Node, page_dir: dict, page: Node, vocab: Vo
         for prop, value in (("og:type", "website"),
                             ("og:site_name", site),
                             ("og:title", full),
+                            *((("og:description", desc),) if desc else ()),
                             ("og:url", base + page_url(current)),
                             ("og:image", base + "/" + image.lstrip("/"))):
             head.append(f'<meta property="{prop}" content="{html.escape(value)}">')
