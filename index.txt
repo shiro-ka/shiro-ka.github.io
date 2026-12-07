@@ -16,8 +16,9 @@
       ![しろか.](/img/shilo-go-nav.svg) style="height: 2rem"
     >
     <nav ~menu row gap-1
-      <a button href="#" "ホーム" >
-      <a button href="#dev" "つくったもの" >
+      <a button href="#" "![](/img/home.svg) ホーム" >
+      <a button href="#dev" "![](/img/code.svg) かいはつ" >
+      <a button href="#music" "![](/img/music.svg) おんがく" >
     >
   >
 
@@ -25,11 +26,8 @@
     @content
   >
 
-  <footer (fr auto) p-2
-    ~ (. small)
-
-    < ~small fs-14
-      しろか. / 浮遊する一般人
-    >
+  <footer stack layout:center gap-0 text:center fs-12 py-4 note
+    <span "Suisou" >
+    <span "shoal x seal" >
   >
 >
