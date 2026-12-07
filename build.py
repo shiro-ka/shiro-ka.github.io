@@ -532,7 +532,20 @@ def link_pages(doc: str, pages: set[str], current: str) -> str:
             raise BuildError(f"`#{name}` というページは無い。あるのは … " + " ".join(others))
         here = ' aria-current="page"' if key == current else ""
         return f'<a {before}href="{page_url(name)}"{after}{here}>'
-    return PAGE_REF.sub(sub, doc)
+    return fold_labels(PAGE_REF.sub(sub, doc))
+
+
+ICON_LINK = re.compile(r'<a ([^>]*href="/[^"]*"[^>]*)>(<img [^>]*>)\s*([^<]+?)\s*</a>')
+
+
+def fold_labels(doc: str) -> str:
+    def sub(m):
+        attrs, icon, text = m.groups()
+        label = f' aria-label="{text.replace(chr(34), "&quot;")}"'
+        if 'aria-current="page"' in attrs:
+            return f"<a {attrs}{label}>{icon} {text}</a>"
+        return f'<a {attrs}{label}>{icon} <span data-suisou="s>hidden">{text}</span></a>'
+    return ICON_LINK.sub(sub, doc)
 
 
 SVG_IMG = re.compile(r'<img src="(/[^"]+\.svg)" alt="([^"]*)"([^>]*)>')
