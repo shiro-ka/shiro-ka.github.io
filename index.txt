@@ -16,7 +16,7 @@
       ![しろか.](/img/shilo-go-nav.svg) style="height: 2rem"
     >
     <nav ~menu row gap-1
-      <a button href="#" "![](/img/home.svg) ホーム" >
+      <a button href="#" "![](/img/home.svg) あばうと" >
       <a button href="#dev" "![](/img/code.svg) かいはつ" >
       <a button href="#music" "![](/img/music.svg) おんがく" >
     >

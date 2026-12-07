@@ -1,4 +1,4 @@
-@title  ホーム
+@title  あばうと
 
 < stack layout:center text:center tray p-3 gap-4
 
