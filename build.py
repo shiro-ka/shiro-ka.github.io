@@ -535,6 +535,24 @@ def link_pages(doc: str, pages: set[str], current: str) -> str:
     return PAGE_REF.sub(sub, doc)
 
 
+SVG_IMG = re.compile(r'<img src="(/[^"]+\.svg)" alt="([^"]*)"([^>]*)>')
+
+
+def embed_svg(doc: str, src: Path) -> str:
+    def sub(m):
+        path = src / m.group(1).lstrip("/")
+        if not path.is_file():
+            raise BuildError(f"画像が無い: {m.group(1)}")
+        svg = path.read_text(encoding="utf-8")
+        if "currentColor" not in svg:
+            return m.group(0)
+        svg = svg[svg.index("<svg"):].strip()
+        alt = m.group(2)
+        label = f' role="img" aria-label="{alt}"' if alt else ' aria-hidden="true"'
+        return "<svg" + label + m.group(3) + svg[4:]
+    return SVG_IMG.sub(sub, doc)
+
+
 def one(v: dict[str, list[str]], key: str, default: str = "") -> str:
     return v.get(key, [default])[0]
 
@@ -651,7 +669,7 @@ def main() -> None:
         name = "index" if p.stem == "home" else p.stem
         target = args.out / f"{name}.html"
         target.write_text(
-            document(shell_dir, shell, page_dir, page, vocab, names, p.stem),
+            embed_svg(document(shell_dir, shell, page_dir, page, vocab, names, p.stem), args.src),
             encoding="utf-8")
         print(f"{p} → {target}")
 
