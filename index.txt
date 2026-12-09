@@ -26,7 +26,7 @@
     @content
   >
 
-  <footer stack layout:center gap-0 text:center fs-12 py-4 note
+  <footer stack layout:center gap-0 text:center fs-12 py-2 note
     <span "Suisou" >
     <span "shoal x seal" >
   >
