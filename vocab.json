@@ -37,14 +37,11 @@
       ],
       [
         "aqua",
-        "blue",
         "clown",
         "coral",
-        "indigo",
         "jelly",
         "konbu",
         "la-mer",
-        "magenta",
         "seal",
         "turtle",
         "uni"
@@ -101,9 +98,6 @@
     ],
     "block": [
       "button"
-    ],
-    "blue": [
-      "theme"
     ],
     "bottom": [
       "tray"
@@ -229,9 +223,6 @@
     ],
     "icon": [
       "button"
-    ],
-    "indigo": [
-      "theme"
     ],
     "invisible": [
       ""
@@ -405,9 +396,6 @@
     ],
     "m>invisible": [
       ""
-    ],
-    "magenta": [
-      "theme"
     ],
     "mb-0": [
       ""
