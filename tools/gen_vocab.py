@@ -8,9 +8,12 @@ ATTR = re.compile(r'data-suisou-([a-z-]+)')
 VAL = re.compile(r'data-suisou(?:-([a-z-]+))?\s*~?=\s*"([^"]*)"')
 MODE = re.compile(r'\[data-suisou-layout~="([^"]+)"\]\s*\{([^}]*)\}')
 
-ROOT_ONE = re.compile(r'^\[data-suisou-([a-z-]+)~="([a-z]+)"\]\s*\{', re.M)
+ROOT_ONE = re.compile(r'^\[data-suisou-([a-z-]+)~="([a-z-]+)"\]\s*\{', re.M)
 ROOT_PAIR = re.compile(
-    r'^\[data-suisou-([a-z-]+)~="([a-z]+)"\]\[data-suisou-\1~="([a-z]+)"\]\s*\{', re.M)
+    r'^\[data-suisou-([a-z-]+)~="([a-z-]+)"\]\[data-suisou-\1~="([a-z-]+)"\]\s*[{,]', re.M)
+ROOT_IS = re.compile(
+    r'^\[data-suisou-([a-z-]+)~="([a-z-]+)"\]:is\(([^)]*)\)\s*[{,]', re.M)
+IS_VALUE = re.compile(r'\[data-suisou-([a-z-]+)~="([a-z-]+)"\]')
 
 
 def scan(suisou_root: Path) -> dict:
@@ -51,6 +54,10 @@ def scan(suisou_root: Path) -> dict:
             groups.setdefault(name, [set(), set()])[0].add(value)
         for name, _, value in ROOT_PAIR.findall(text):
             groups.setdefault(name, [set(), set()])[1].add(value)
+        for name, _, inner in ROOT_IS.findall(text):
+            for attr, value in IS_VALUE.findall(inner):
+                if attr == name:
+                    groups.setdefault(name, [set(), set()])[1].add(value)
 
     return {
         "source": str(suisou_root),
