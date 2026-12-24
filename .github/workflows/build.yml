@@ -20,13 +20,13 @@ jobs:
       name: github-pages
       url: ${{ steps.d.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with: { ref: build, path: .build }
       - run: python3 .build/build.py --src . --out dist
       - name: css
         run: |
-          urls=$(grep -oh 'href="https\?://[^"]*\.css"' dist/*.html | cut -d'"' -f2 | sort -u || true)
+          urls=$(grep -oh '<link rel="stylesheet" href="https\?://[^"]*"' dist/*.html | sed 's/.*href="//; s/"$//; s/&amp;/\&/g' | sort -u || true)
           if [ -z "$urls" ]; then
             echo "::error::@css が1つも無い"
             exit 1
