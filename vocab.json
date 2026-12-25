@@ -12,7 +12,8 @@
     "tray.css",
     "typeset.css",
     "util.css",
-    "palette.css"
+    "palette.css",
+    "suisou.data.js"
   ],
   "attrs": [
     "body",
@@ -164,6 +165,9 @@
     "fjord": [
       "theme"
     ],
+    "frame": [
+      "item"
+    ],
     "fs-12": [
       "text"
     ],
@@ -220,6 +224,9 @@
     ],
     "hadal": [
       "theme"
+    ],
+    "hidden": [
+      ""
     ],
     "icon": [
       "button"
