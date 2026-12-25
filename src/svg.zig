@@ -38,7 +38,7 @@ pub fn embed(gpa: Allocator, problem: *Problem, files: Files, doc: []const u8, s
             continue;
         };
         const file = try path.join(gpa, src_dir, path.stripLeadingSlashes(m.src));
-        if (!files.isFile(file)) return problem.fail("画像が無い: {s}", .{m.src});
+        if (!try files.isFile(problem, file)) return problem.fail("画像が無い: {s}", .{m.src});
         const svg = try files.readText(problem, file);
         if (std.mem.indexOf(u8, svg, "currentColor") == null) {
             try out.appendSlice(gpa, doc[i..m.end]);

@@ -47,11 +47,11 @@ fn run(gpa: Allocator, problem: *Problem, files: Files, o: Options, out: *Output
     const vocab = Vocab.load(gpa, vocab_json) catch return problem.crash("json.JSONDecodeError");
 
     const shell_path = try path.join(gpa, o.src, "index.txt");
-    if (!files.exists(shell_path)) return try std.fmt.allocPrint(gpa, "骨格が無い: {s}", .{shell_path});
+    if (!try files.exists(problem, shell_path)) return try std.fmt.allocPrint(gpa, "骨格が無い: {s}", .{shell_path});
     var shell_parser = try Parser.init(gpa, problem, &vocab, path.name(shell_path));
     const shell = try shell_parser.parse(try files.readText(problem, shell_path));
     const image = shell.directives.one("ogp", "");
-    if (image.len > 0 and !files.isFile(try path.join(gpa, o.src, path.stripLeadingSlashes(image)))) {
+    if (image.len > 0 and !try files.isFile(problem, try path.join(gpa, o.src, path.stripLeadingSlashes(image)))) {
         return try std.fmt.allocPrint(gpa, "@ogp の画像が無い: {s}", .{image});
     }
 
@@ -60,7 +60,7 @@ fn run(gpa: Allocator, problem: *Problem, files: Files, o: Options, out: *Output
     if (page_files.len == 0) return "contents/*.txt が無い";
 
     const out_dir = try path.normalize(gpa, o.out);
-    if (files.exists(out_dir)) try files.removeTree(problem, out_dir);
+    if (try files.exists(problem, out_dir)) try files.removeTree(problem, out_dir);
     try files.makeDirs(problem, out_dir);
 
     var names: std.ArrayList([]const u8) = .empty;
@@ -78,7 +78,7 @@ fn run(gpa: Allocator, problem: *Problem, files: Files, o: Options, out: *Output
     }
 
     const img = try path.join(gpa, o.src, "img");
-    if (files.isDir(img)) {
+    if (try files.isDir(problem, img)) {
         const img_out = try path.join(gpa, out_dir, "img");
         try files.copyTree(problem, img, img_out);
         try out.stdout.print(gpa, "{s} → {s}\n", .{ img, img_out });

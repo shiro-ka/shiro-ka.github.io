@@ -16,21 +16,24 @@ pub const Files = struct {
         return Dir.cwd();
     }
 
-    fn kind(self: Files, p: []const u8) ?Io.File.Kind {
-        const st = cwd().statFile(self.io, p, .{}) catch return null;
+    fn kind(self: Files, problem: *Problem, p: []const u8) Error!?Io.File.Kind {
+        const st = cwd().statFile(self.io, p, .{}) catch |err| switch (err) {
+            error.FileNotFound, error.NotDir, error.SymLinkLoop => return null,
+            else => return problem.crash("OSError"),
+        };
         return st.kind;
     }
 
-    pub fn exists(self: Files, p: []const u8) bool {
-        return self.kind(p) != null;
+    pub fn exists(self: Files, problem: *Problem, p: []const u8) Error!bool {
+        return try self.kind(problem, p) != null;
     }
 
-    pub fn isFile(self: Files, p: []const u8) bool {
-        return self.kind(p) == .file;
+    pub fn isFile(self: Files, problem: *Problem, p: []const u8) Error!bool {
+        return try self.kind(problem, p) == .file;
     }
 
-    pub fn isDir(self: Files, p: []const u8) bool {
-        return self.kind(p) == .directory;
+    pub fn isDir(self: Files, problem: *Problem, p: []const u8) Error!bool {
+        return try self.kind(problem, p) == .directory;
     }
 
     pub fn readText(self: Files, problem: *Problem, p: []const u8) Error![]const u8 {
@@ -75,7 +78,7 @@ pub const Files = struct {
         while (it.next(self.io) catch return problem.crash("OSError")) |entry| {
             const src = try path.join(self.gpa, from, entry.name);
             const dst = try path.join(self.gpa, to, entry.name);
-            const k = self.kind(src) orelse return problem.crash("shutil.Error");
+            const k = try self.kind(problem, src) orelse return problem.crash("shutil.Error");
             if (k == .directory) {
                 try self.copyTree(problem, src, dst);
             } else {
