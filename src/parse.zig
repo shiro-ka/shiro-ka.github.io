@@ -112,7 +112,7 @@ const Image = struct { alt: []const u8, src: []const u8, rest: []const u8 };
 
 pub fn image(line: []const u8) ?Image {
     if (!std.mem.startsWith(u8, line, "![")) return null;
-    const link = inline_text.bracketLink(line, 2, true) orelse return null;
+    const link = inline_text.bracketLink(line, 2, .image) orelse return null;
     return .{ .alt = link.text, .src = link.target, .rest = line[link.end..] };
 }
 
