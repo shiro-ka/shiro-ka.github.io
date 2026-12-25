@@ -23,7 +23,25 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with: { ref: build, path: .build }
-      - run: python3 .build/build.py --src . --out dist
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/zig-download
+            ~/.cache/zig
+            .build/.zig-cache
+          key: zig-0.17.1-${{ hashFiles('.build/build.zig', '.build/build.zig.zon', '.build/src/**', '.build/vocab.json') }}
+          restore-keys: zig-0.17.1-
+      - name: zig
+        run: |
+          mkdir -p ~/.cache/zig-download
+          cd ~/.cache/zig-download
+          [ -f zig.tar.xz ] || curl -sSfL --retry 3 -o zig.tar.xz https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+          echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  zig.tar.xz" | sha256sum -c -
+          tar -xJf zig.tar.xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-x86_64-linux-0.17.1" >> "$GITHUB_PATH"
+      - run: zig build
+        working-directory: .build
+      - run: .build/zig-out/bin/build --src . --out dist
       - name: css
         run: |
           urls=$(grep -oh '<link rel="stylesheet" href="https\?://[^"]*"' dist/*.html | sed 's/.*href="//; s/"$//; s/&amp;/\&/g' | sort -u || true)
