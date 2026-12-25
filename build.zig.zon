@@ -1,0 +1,7 @@
+.{
+    .name = .shiro_ka_github_io,
+    .version = "0.0.0",
+    .minimum_zig_version = "0.17.1",
+    .fingerprint = 0x4a3f485c135a1e62,
+    .paths = .{ "build.zig", "build.zig.zon", "src", "vocab.json" },
+}
