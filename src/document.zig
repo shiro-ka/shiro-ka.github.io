@@ -82,9 +82,9 @@ pub fn build(gpa: Allocator, problem: *Problem, shell: Page, page: Page, vocab: 
     try head.append(gpa, "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
     try head.append(gpa, try std.fmt.allocPrint(gpa, "<title>{s}</title>", .{try inline_text.escapeQuotes(gpa, full)}));
     const icon = sd.one("favicon", "");
-    if (icon.len > 0) try head.append(gpa, try std.fmt.allocPrint(gpa, "<link rel=\"icon\" href=\"{s}\">", .{icon}));
+    if (icon.len > 0) try head.append(gpa, try std.fmt.allocPrint(gpa, "<link rel=\"icon\" href=\"{s}\">", .{try inline_text.quoted(gpa, icon)}));
     for (sd.get("css") orelse &.{}) |css| {
-        try head.append(gpa, try std.fmt.allocPrint(gpa, "<link rel=\"stylesheet\" href=\"{s}\">", .{css}));
+        try head.append(gpa, try std.fmt.allocPrint(gpa, "<link rel=\"stylesheet\" href=\"{s}\">", .{try inline_text.quoted(gpa, css)}));
     }
     for ([_][]const u8{ "desc", "url", "ogp" }) |key| {
         if (pd.get(key) != null) return problem.fail("@{s} は骨格（index.txt）にだけ書ける", .{key});
@@ -134,7 +134,7 @@ pub fn build(gpa: Allocator, problem: *Problem, shell: Page, page: Page, vocab: 
 
     var all: render.Lines = .empty;
     try all.append(gpa, "<!DOCTYPE html>");
-    try all.append(gpa, try std.fmt.allocPrint(gpa, "<html lang=\"{s}\"{s}>", .{ sd.one("lang", "ja"), root_attrs }));
+    try all.append(gpa, try std.fmt.allocPrint(gpa, "<html lang=\"{s}\"{s}>", .{ try inline_text.quoted(gpa, sd.one("lang", "ja")), root_attrs }));
     try all.append(gpa, "<head>");
     for (head.items) |h| try all.append(gpa, try std.mem.concat(gpa, u8, &.{ "  ", h }));
     try all.append(gpa, "</head>");
