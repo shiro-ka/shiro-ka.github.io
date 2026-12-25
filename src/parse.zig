@@ -127,6 +127,8 @@ fn isHashes(s: []const u8) bool {
     return true;
 }
 
+const deepest_allowed = 994;
+
 pub const Parser = struct {
     gpa: Allocator,
     problem: *Problem,
@@ -138,6 +140,7 @@ pub const Parser = struct {
     para: std.ArrayList([]const u8) = .empty,
     list_node: ?*Node = null,
     lineno: usize = 0,
+    deepest: usize = 0,
 
     pub fn init(gpa: Allocator, problem: *Problem, vocab: *const Vocab, name: []const u8) Allocator.Error!Parser {
         var p: Parser = .{ .gpa = gpa, .problem = problem, .vocab = vocab, .name = name, .root = try Node.create(gpa, null) };
@@ -226,6 +229,7 @@ pub const Parser = struct {
             for (self.stack.items[1..]) |n| try open.append(gpa, n.tag orelse "?");
             return self.problem.fail("{s}: 閉じていない要素がある … {s}", .{ self.name, try lists.join(gpa, open.items, " ") });
         }
+        if (self.deepest > deepest_allowed) return self.problem.crash("RecursionError");
         return .{ .directives = self.directives, .root = self.root };
     }
 
@@ -361,7 +365,10 @@ pub const Parser = struct {
             if (!close_here) return;
             return self.problem.fail("{s}: `{s}` は void 要素なので `>` で閉じない", .{ try self.where(), tag });
         }
-        if (!close_here) try self.stack.append(gpa, node);
+        if (!close_here) {
+            try self.stack.append(gpa, node);
+            self.deepest = @max(self.deepest, self.stack.items.len - 1);
+        }
     }
 
     fn isModifier(tok: []const u8) bool {
