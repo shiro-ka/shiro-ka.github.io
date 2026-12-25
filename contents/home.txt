@@ -6,14 +6,14 @@
   # しろか. (๑• - • .ღ
   浮遊する一般人。いろいろ作る。
 
-  < row
-    <a item stack s:grow px-3 py-4 gap-4 href="https://github.com/shiro-ka"
+  < (fr fr fr)
+    <a item stack px-2 py-4 gap-4 href="https://github.com/shiro-ka"
       ### GitHub
     >
-    <a item stack s:grow px-3 py-4 gap-4 href="https://bsky.app/profile/shiro-ka.bsky.social"
+    <a item stack px-2 py-4 gap-4 href="https://bsky.app/profile/shiro-ka.bsky.social"
       ### Bluesky
     >
-    <a item stack s:grow px-3 py-4 gap-4 href="https://www.nicovideo.jp/user/125924082"
+    <a item stack px-2 py-4 gap-4 href="https://www.nicovideo.jp/user/125924082"
       ### niconico
     >
   >
