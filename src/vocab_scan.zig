@@ -46,6 +46,23 @@ fn groupOf(gpa: Allocator, groups: *std.StringArrayHashMapUnmanaged(Groups), nam
     return r.value_ptr;
 }
 
+const Names = struct { name: []const u8 };
+const Palette = struct { themes: []const Names, accents: []const Names };
+
+fn readPalette(gpa: Allocator, problem: *Problem, text: []const u8) Error!Palette {
+    const start = std.mem.indexOfScalar(u8, text, '{') orelse return problem.crash("suisou.data.js");
+    const end = std.mem.lastIndexOfScalar(u8, text, '}') orelse return problem.crash("suisou.data.js");
+    if (end < start) return problem.crash("suisou.data.js");
+    return std.json.parseFromSliceLeaky(Palette, gpa, text[start .. end + 1], .{ .ignore_unknown_fields = true }) catch
+        return problem.crash("suisou.data.js");
+}
+
+fn addValue(gpa: Allocator, values: *std.StringArrayHashMapUnmanaged(Set), value: []const u8, attr: []const u8) Allocator.Error!void {
+    const r = try values.getOrPut(gpa, value);
+    if (!r.found_existing) r.value_ptr.* = .empty;
+    try add(gpa, r.value_ptr, attr);
+}
+
 pub fn scan(gpa: Allocator, problem: *Problem, files: Files, root: []const u8) Error!?Vocab {
     const ui = try path.join(gpa, root, "pages/ui");
     const palette = try path.join(gpa, root, "pages/palette.css");
@@ -69,9 +86,7 @@ pub fn scan(gpa: Allocator, problem: *Problem, files: Files, root: []const u8) E
         for (try css.assignments(gpa, text)) |a| {
             for (try unicode.words(gpa, a.raw)) |v| {
                 if (std.mem.eql(u8, v, "…")) continue;
-                const r = try values.getOrPut(gpa, v);
-                if (!r.found_existing) r.value_ptr.* = .empty;
-                try add(gpa, r.value_ptr, a.name);
+                try addValue(gpa, &values, v, a.name);
             }
         }
     }
@@ -98,6 +113,21 @@ pub fn scan(gpa: Allocator, problem: *Problem, files: Files, root: []const u8) E
         }
     }
 
+    const names = try path.join(gpa, root, "pages/suisou.data.js");
+    const has_names = try files.exists(problem, names);
+    if (has_names) {
+        const known = try readPalette(gpa, problem, try files.readText(problem, names));
+        const theme = try groupOf(gpa, &groups, "theme");
+        for (known.themes) |t| {
+            try add(gpa, &theme.single, t.name);
+            try addValue(gpa, &values, t.name, "theme");
+        }
+        for (known.accents) |a| {
+            try add(gpa, &theme.combined, a.name);
+            try addValue(gpa, &values, a.name, "theme");
+        }
+    }
+
     var palette_out: std.ArrayList(PaletteEntry) = .empty;
     for (try lists.sorted(gpa, groups.keys())) |name| {
         const g = groups.get(name).?;
@@ -114,6 +144,7 @@ pub fn scan(gpa: Allocator, problem: *Problem, files: Files, root: []const u8) E
 
     var file_names: std.ArrayList([]const u8) = .empty;
     for (file_paths.items) |f| try file_names.append(gpa, path.name(f));
+    if (has_names) try file_names.append(gpa, path.name(names));
 
     return .{
         .source = root,
