@@ -6,8 +6,9 @@
 [data-suisou-body] > main { view-transition-name: main; }
 ::view-transition-old(root), ::view-transition-old(header) { display: none; }
 ::view-transition-new(root), ::view-transition-new(header) { animation: none; }
-::view-transition-group(header), ::view-transition-group(main) { animation-name: none; }
+::view-transition-group(header) { animation-name: none; }
+::view-transition-group(main) { animation-duration: calc(var(--suisou-duration) * 0.28); animation-timing-function: steps(1, end); }
 ::view-transition-group(current) { animation-duration: var(--suisou-duration); animation-timing-function: var(--suisou-ease); }
 ::view-transition-old(current), ::view-transition-new(current) { animation-duration: var(--suisou-duration-fast); }
-::view-transition-old(main) { animation-duration: calc(var(--suisou-duration) * 0.5); }
-::view-transition-new(main) { animation-duration: calc(var(--suisou-duration) * 0.8); animation-delay: calc(var(--suisou-duration) * 0.2); }
+::view-transition-old(main) { animation-duration: calc(var(--suisou-duration) * 0.5); animation-timing-function: ease; }
+::view-transition-new(main) { animation-timing-function: ease; animation-duration: calc(var(--suisou-duration) * 0.8); animation-delay: calc(var(--suisou-duration) * 0.2); }
