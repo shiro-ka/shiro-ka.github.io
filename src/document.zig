@@ -13,6 +13,7 @@ const Problem = @import("problem.zig").Problem;
 const Error = @import("problem.zig").Error;
 
 const separator = "×";
+const transition_css = @embedFile("transition.css");
 
 pub const Page = struct {
     directives: Directives,
@@ -85,6 +86,14 @@ pub fn build(gpa: Allocator, problem: *Problem, shell: Page, page: Page, vocab: 
     if (icon.len > 0) try head.append(gpa, try std.fmt.allocPrint(gpa, "<link rel=\"icon\" href=\"{s}\">", .{try inline_text.quoted(gpa, icon)}));
     for (sd.get("css") orelse &.{}) |css| {
         try head.append(gpa, try std.fmt.allocPrint(gpa, "<link rel=\"stylesheet\" href=\"{s}\">", .{try inline_text.quoted(gpa, css)}));
+    }
+    try head.append(gpa, "<style>");
+    var rules = std.mem.tokenizeScalar(u8, transition_css, '\n');
+    while (rules.next()) |rule| try head.append(gpa, try std.mem.concat(gpa, u8, &.{ "  ", rule }));
+    try head.append(gpa, "</style>");
+    for (pages) |name| {
+        if (std.mem.eql(u8, name, current)) continue;
+        try head.append(gpa, try std.fmt.allocPrint(gpa, "<link rel=\"prefetch\" href=\"{s}\">", .{try inline_text.quoted(gpa, try links.pageUrl(gpa, name))}));
     }
     for ([_][]const u8{ "desc", "url", "ogp" }) |key| {
         if (pd.get(key) != null) return problem.fail("@{s} は骨格（index.txt）にだけ書ける", .{key});
