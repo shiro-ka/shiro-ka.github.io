@@ -14,6 +14,20 @@ fn isPageChar(c: u8) bool {
     return (c >= 'a' and c <= 'z') or (c >= '0' and c <= '9') or c == '_' or c == '-';
 }
 
+fn hasAttr(attrs: []const u8, name: []const u8) bool {
+    var i: usize = 0;
+    while (i < attrs.len) {
+        while (i < attrs.len and attrs[i] == ' ') i += 1;
+        const start = i;
+        while (i < attrs.len and attrs[i] != ' ' and attrs[i] != '=') i += 1;
+        if (std.mem.eql(u8, attrs[start..i], name)) return true;
+        if (i + 1 < attrs.len and attrs[i] == '=' and attrs[i + 1] == '"') {
+            i = (std.mem.indexOfScalarPos(u8, attrs, i + 2, '"') orelse return false) + 1;
+        } else if (i < attrs.len) i += 1;
+    }
+    return false;
+}
+
 const PageRef = struct {
     before: []const u8,
     name: []const u8,
@@ -55,7 +69,8 @@ pub fn linkPages(gpa: Allocator, problem: *Problem, doc: []const u8, pages: []co
             }
             return problem.fail("`#{s}` というページは無い。あるのは … {s}", .{ ref.name, try lists.join(gpa, others.items, " ") });
         }
-        const here = if (std.mem.eql(u8, key, current)) " aria-current=\"page\"" else "";
+        const marked = hasAttr(ref.before, "aria-current") or hasAttr(ref.after, "aria-current");
+        const here = if (std.mem.eql(u8, key, current) and !marked) " aria-current=\"page\"" else "";
         try out.print(gpa, "<a {s}href=\"{s}\"{s}{s}>", .{ ref.before, try pageUrl(gpa, ref.name), ref.after, here });
         i = ref.end;
     }
@@ -111,11 +126,14 @@ fn foldLabels(gpa: Allocator, doc: []const u8) Allocator.Error![]const u8 {
             i += 1;
             continue;
         };
-        const label = try std.mem.replaceOwned(u8, gpa, link.text, "\"", "&quot;");
+        const label = if (hasAttr(link.attrs, "aria-label"))
+            ""
+        else
+            try std.fmt.allocPrint(gpa, " aria-label=\"{s}\"", .{try std.mem.replaceOwned(u8, gpa, link.text, "\"", "&quot;")});
         if (std.mem.indexOf(u8, link.attrs, "aria-current=\"page\"") != null) {
-            try out.print(gpa, "<a {s} aria-label=\"{s}\">{s} {s}</a>", .{ link.attrs, label, link.icon, link.text });
+            try out.print(gpa, "<a {s}{s}>{s} {s}</a>", .{ link.attrs, label, link.icon, link.text });
         } else {
-            try out.print(gpa, "<a {s} aria-label=\"{s}\">{s} <span data-suisou=\"s>hidden\">{s}</span></a>", .{ link.attrs, label, link.icon, link.text });
+            try out.print(gpa, "<a {s}{s}>{s} <span data-suisou=\"s>hidden\">{s}</span></a>", .{ link.attrs, label, link.icon, link.text });
         }
         i = link.end;
     }

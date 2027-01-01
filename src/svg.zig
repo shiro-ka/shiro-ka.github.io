@@ -28,6 +28,14 @@ pub fn find(doc: []const u8, i: usize) ?SvgImg {
     return .{ .src = src, .alt = doc[alt_start..alt_end], .rest = doc[alt_end + 1 .. gt], .end = gt + 1 };
 }
 
+fn unescape(gpa: Allocator, s: []const u8) Allocator.Error![]const u8 {
+    var out = s;
+    inline for (.{ .{ "&quot;", "\"" }, .{ "&lt;", "<" }, .{ "&gt;", ">" }, .{ "&amp;", "&" } }) |pair| {
+        out = try std.mem.replaceOwned(u8, gpa, out, pair[0], pair[1]);
+    }
+    return out;
+}
+
 pub fn embed(gpa: Allocator, problem: *Problem, files: Files, doc: []const u8, src_dir: []const u8) Error![]const u8 {
     var out: std.ArrayList(u8) = .empty;
     var i: usize = 0;
@@ -37,7 +45,7 @@ pub fn embed(gpa: Allocator, problem: *Problem, files: Files, doc: []const u8, s
             i += 1;
             continue;
         };
-        const file = try path.join(gpa, src_dir, path.stripLeadingSlashes(m.src));
+        const file = try path.join(gpa, src_dir, path.stripLeadingSlashes(try unescape(gpa, m.src)));
         if (!try files.isFile(problem, file)) return problem.fail("画像が無い: {s}", .{m.src});
         const svg = try files.readText(problem, file);
         if (std.mem.indexOf(u8, svg, "currentColor") == null) {
