@@ -8,8 +8,8 @@
       ~ (name . link)
 
       ### "wixdex" ~name
-      <a ~link href="https://wixdex.cards"
-        wixdex.cards
+      <a ~link href="https://wixdex.49.cafe"
+        wixdex.49.cafe
       >
     >
     WIXOSS のデッキを組むためのもの。ディーヴァレギュレーションのみ対応。
